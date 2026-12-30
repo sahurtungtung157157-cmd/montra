@@ -89,6 +89,20 @@ janela.show()
 
 Tipos de notificação: `success`, `error`, `warning`, `info`. Janelas secundárias usam `pygame._sdl2` (incluído no Pygame) e oferecem `show`, `close`, `maximize`, `minimize` e `set_fullscreen`. A transparência utiliza a opacidade suportada pelo SDL/driver; transparência por pixel não é garantida em todos os sistemas.
 
+Para abrir a janela principal em tela cheia, use `fullscreen=True`. Defina o fundo como preto para cobrir a tela e a barra de tarefas:
+
+```python
+app = ui.App(
+    "Tela preta",
+    theme="dark",
+    colors={"background": (0, 0, 0)},
+    fullscreen=True,
+)
+app.run()  # Alt+F4 fecha a janela
+```
+
+Também é possível alternar o modo durante a execução com `app.set_fullscreen(True)` e voltar ao tamanho anterior com `app.set_fullscreen(False)`.
+
 ## Limitações conhecidas
 
 - Ainda não há acessibilidade nativa completa, suporte a IME, atalhos de teclado configuráveis ou editor avançado de texto.

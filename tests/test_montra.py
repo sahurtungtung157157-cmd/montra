@@ -176,3 +176,38 @@ def test_app_run_stops_cleanly(monkeypatch):
     monkeypatch.setattr(pygame.event, "get", lambda: [pygame.event.Event(pygame.QUIT)])
     app.run()
     assert not app.running
+
+
+def test_fullscreen_app_uses_desktop_mode(monkeypatch):
+    app = ui.App("Fullscreen", size=(160, 120), fullscreen=True)
+    original_set_mode = pygame.display.set_mode
+    calls = []
+
+    def capture_set_mode(size, flags=0):
+        calls.append((size, flags))
+        return original_set_mode(size, flags)
+
+    monkeypatch.setattr(pygame.display, "set_mode", capture_set_mode)
+    monkeypatch.setattr(pygame.event, "get", lambda: [pygame.event.Event(pygame.QUIT)])
+    app.run()
+
+    assert calls[0][0] == (0, 0)
+    assert calls[0][1] & pygame.FULLSCREEN
+
+
+def test_fullscreen_toggle_restores_windowed_size(monkeypatch):
+    app = ui.App(size=(160, 120))
+    app._surface = pygame.display.set_mode(app.size)
+    original_set_mode = pygame.display.set_mode
+    requested_sizes = []
+
+    def capture_set_mode(size, flags=0):
+        requested_sizes.append(size)
+        return original_set_mode(size, flags)
+
+    monkeypatch.setattr(pygame.display, "set_mode", capture_set_mode)
+    app.set_fullscreen(True)
+    assert app.fullscreen
+    app.set_fullscreen(False)
+    assert not app.fullscreen
+    assert requested_sizes == [(0, 0), (160, 120)]

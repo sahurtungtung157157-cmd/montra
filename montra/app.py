@@ -24,7 +24,7 @@ class App:
         self, title: str = "Montra", *, size: tuple[int, int] = (800, 600),
         theme: str | Theme = "light", resizable: bool = True,
         colors: dict[str, object] | None = None, fps: int = 60,
-        on_close: Any = None,
+        on_close: Any = None, fullscreen: bool = False,
     ):
         if len(size) != 2 or min(size) <= 0:
             raise ValueError("size must contain two positive integers")
@@ -32,7 +32,9 @@ class App:
             raise ValueError("fps must be positive")
         self.title = title
         self.size = tuple(map(int, size))
+        self._windowed_size = self.size
         self.resizable = resizable
+        self.fullscreen = fullscreen
         self.theme = theme if isinstance(theme, Theme) else Theme.create(theme, colors)
         self.fps = fps
         self.on_close = on_close
@@ -68,8 +70,9 @@ class App:
         pygame.init()
         self.running = True
         self._closed = False
-        flags = pygame.RESIZABLE if self.resizable else 0
-        self._surface = pygame.display.set_mode(self.size, flags)
+        flags = pygame.FULLSCREEN if self.fullscreen else pygame.RESIZABLE if self.resizable else 0
+        display_size = (0, 0) if self.fullscreen else self.size
+        self._surface = pygame.display.set_mode(display_size, flags)
         self.size = self._surface.get_size()
         pygame.display.set_caption(self.title)
         self._clock = pygame.time.Clock()
@@ -102,6 +105,19 @@ class App:
         self.theme = theme if isinstance(theme, Theme) else Theme.create(theme, colors or None)
         self._layout.gap = self.theme.spacing
         self._fonts.clear()
+
+    def set_fullscreen(self, enabled: bool = True) -> None:
+        if self.fullscreen == enabled:
+            return
+        if enabled:
+            self._windowed_size = self.size
+        self.fullscreen = enabled
+        if self._surface is not None:
+            flags = pygame.FULLSCREEN if enabled else pygame.RESIZABLE if self.resizable else 0
+            display_size = (0, 0) if enabled else self._windowed_size
+            self._surface = pygame.display.set_mode(display_size, flags)
+            self.size = self._surface.get_size()
+            self._layout.arrange(pygame.Rect(0, 0, *self.size), self)
 
     def font(self, size: int | None = None) -> pygame.font.Font:
         font_size = size or self.theme.font_size
@@ -151,6 +167,8 @@ class App:
                 continue
             if event.type == pygame.VIDEORESIZE:
                 self.size = event.size
+                if not self.fullscreen:
+                    self._windowed_size = self.size
                 self._layout.arrange(pygame.Rect(0, 0, *self.size), self)
                 self._invoke_resize(event.size)
             elif event.type == pygame.MOUSEMOTION:
