@@ -9,13 +9,17 @@ Montra é uma biblioteca Python de GUI construída sobre Pygame/SDL. Ela oferece
 - Python 3.10 ou superior
 - Windows 10/11 recomendado; Pygame/SDL também pode funcionar em Linux e macOS
 
+O pacote ainda **não foi publicado no PyPI**. Por enquanto, instale diretamente do GitHub:
+
 ```bash
-pip install montra
+python -m pip install git+https://github.com/sahurtungtung157157-cmd/montra.git
 ```
 
 Para desenvolver/testar o checkout:
 
 ```bash
+git clone https://github.com/sahurtungtung157157-cmd/montra.git
+cd montra
 python -m pip install -e ".[dev]"
 pytest
 ```
