@@ -147,6 +147,19 @@ def test_all_builtin_widgets_draw_to_surface(tmp_path):
     _draw_tree(app.components, surface, app)
 
 
+def test_text_align_centers_content_inside_component_bounds():
+    app = ui.App(size=(300, 100))
+    text = ui.text("Centered", size=24, width=240, align="center")
+    text.arrange(pygame.Rect(20, 10, 240, 40), app)
+    surface = pygame.Surface((300, 100), pygame.SRCALPHA)
+    text.draw(surface, app)
+
+    ink = surface.get_bounding_rect(min_alpha=1)
+    assert abs(ink.centerx - text.rect.centerx) <= 1
+    with pytest.raises(ValueError):
+        ui.text("Invalid alignment", align="bottom")
+
+
 def test_secondary_window_renders_routes_keyboard_and_closes():
     app = ui.App(size=(320, 220))
     closed = []

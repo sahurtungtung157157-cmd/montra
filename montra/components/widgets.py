@@ -9,11 +9,17 @@ from ..layouts.layout import Container
 
 
 class Text(Component):
-    def __init__(self, value: str, *, size: int | None = None, color: Any = None, **kwargs: Any):
+    def __init__(
+        self, value: str, *, size: int | None = None, color: Any = None,
+        align: str = "left", **kwargs: Any,
+    ):
         super().__init__(**kwargs)
+        if align not in {"left", "center", "right"}:
+            raise ValueError("text align must be left, center, or right")
         self.value = str(value)
         self.font_size = size
         self.color = color
+        self.text_align = align
 
     def measure(self, app: Any) -> tuple[int, int]:
         image = app.font(self.font_size).render(self.value, True, self.color or app.theme.foreground)
@@ -21,7 +27,14 @@ class Text(Component):
 
     def draw(self, surface: pygame.Surface, app: Any) -> None:
         image = app.font(self.font_size).render(self.value, True, self.color or app.theme.foreground)
-        surface.blit(image, self.rect)
+        if self.text_align == "center":
+            x = self.rect.centerx - image.get_width() // 2
+        elif self.text_align == "right":
+            x = self.rect.right - image.get_width()
+        else:
+            x = self.rect.x
+        y = self.rect.y + max(0, (self.rect.height - image.get_height()) // 2)
+        surface.blit(image, (x, y))
 
 
 class Button(Component):

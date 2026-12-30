@@ -73,7 +73,7 @@ Componentes adicionados diretamente ao app ocupam uma coluna vertical com espaç
 
 ## Temas e estilo
 
-Os temas integrados são `"light"`, `"dark"` e `"system"` (`system` consulta a preferência de aplicativos do Windows e usa claro como fallback). Troque o tema em tempo de execução com `ui.theme("dark")` ou `app.set_theme(...)`. Cores podem ser substituídas por campos de tema, por exemplo `ui.theme("dark", accent=(120, 90, 240))`. Widgets aceitam `width`, `height`, `margin` e propriedades visuais pertinentes como `color`, `text_color`, `hover_color` e `radius`.
+Os temas integrados são `"light"`, `"dark"` e `"system"` (`system` consulta a preferência de aplicativos do Windows e usa claro como fallback). Troque o tema em tempo de execução com `ui.theme("dark")` ou `app.set_theme(...)`. Cores podem ser substituídas por campos de tema, por exemplo `ui.theme("dark", accent=(120, 90, 240))`. Widgets aceitam `width`, `height`, `margin` e propriedades visuais pertinentes como `color`, `text_color`, `hover_color` e `radius`. `text` e `label` também aceitam `align="left"`, `"center"` ou `"right"` para alinhar o texto dentro dos limites do componente.
 
 ## Notificações e janelas adicionais
 
